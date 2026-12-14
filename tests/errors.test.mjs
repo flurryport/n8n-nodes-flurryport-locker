@@ -28,6 +28,25 @@ test('every status maps to a reason that says what happened and what to do, neve
   assert.equal(describeFailure(undefined, undefined).code, 'network');
 });
 
+test('a run refused because recording has stopped says so, and is not called a run id conflict', () => {
+  const told = describeFailure(409, {
+    title: 'locker_recording_stopped',
+    detail: 'Recording stopped on 2027-02-09: no Locker plan covers this account, and this run was not archived. Choose a plan and the next run is archived: https://flurryport.io/billing/locker',
+  });
+  assert.equal(told.archived, false);
+  assert.equal(told.code, 'locker_recording_stopped');
+  assert.equal(told.retryable, false);
+  assert.match(told.reason, /^Recording stopped on 2027-02-09/);
+  assert.match(told.reason, /Choose a plan/);
+  assert.doesNotMatch(told.reason, /different document/);
+
+  const bare = describeFailure(409, { title: 'locker_recording_stopped' });
+  assert.match(bare.reason, /Recording has stopped/);
+  assert.doesNotMatch(bare.reason, /error|problem|failure/i);
+
+  assert.match(describeFailure(409, { title: 'locker_run_conflict', detail: 'send a new key' }).reason, /different document/);
+});
+
 test('Retry-After is honoured and bounded at 30 seconds', () => {
   assert.equal(retryAfterSeconds('7'), 7);
   assert.equal(retryAfterSeconds('120'), 30);

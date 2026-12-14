@@ -20,7 +20,10 @@ export class FlurryPortLockerApi implements ICredentialType {
       type: 'string',
       typeOptions: { password: true },
       default: '',
-      description: 'The key shown once on the install page in FlurryPORT. It starts with fp_.',
+      // Wording approved 2026-12-09. The install page can show the key again, so
+      // this no longer says "shown once".
+      description:
+        'In FlurryPORT, open the install for this n8n and choose Show the install key. It starts with fp_. A token from Settings does not work here.',
     },
     {
       displayName: 'API base URL',

@@ -15,6 +15,9 @@ export interface ProblemDetails {
   Error?: string;
 }
 
+/** The code of the one 409 that is about the account and not about the run: no plan, and recording has stopped. */
+export const RECORDING_STOPPED = 'locker_recording_stopped';
+
 /** Wording per the n8n UX guidelines: what happened, then how to fix it; no "error", "problem", "failure". */
 export function describeFailure(status: number | undefined, body: ProblemDetails | undefined): LockerFailure {
   const code = body?.title ?? body?.Error ?? (status ? `http_${status}` : 'network');
@@ -28,6 +31,9 @@ export function describeFailure(status: number | undefined, body: ProblemDetails
     case 404:
       return { archived: false, code, status, retryable: false, reason: 'Locker did not find the install. Check the API base URL in the credential.' };
     case 409:
+      // The API's own sentence names the day recording stopped and the page where a plan is chosen.
+      if (code === RECORDING_STOPPED)
+        return { archived: false, code, status, retryable: false, reason: detail || 'Recording has stopped because no Locker plan covers this account, and this run was not archived. Choose a plan in FlurryPORT and the next run is archived.' };
       return { archived: false, code, status, retryable: false, reason: `A run with this id was archived with a different document. ${detail}`.trim() };
     case 410:
       return { archived: false, code, status, retryable: false, reason: 'This install was removed in FlurryPORT; create a new one and paste its key.' };
